@@ -91,6 +91,66 @@ h1 em{color:var(--rose)}
 }
 @media(max-width:420px){.letter-grid{grid-template-columns:1fr}.letter-envelope{min-height:135px}}
 
+
+/* Dreamy floating-Polaroid edition */
+@keyframes polaroidDrift {
+  0%,100% { transform: translate3d(0,0,0) rotate(var(--tilt,0deg)); }
+  50% { transform: translate3d(0,-11px,0) rotate(calc(var(--tilt,0deg) + 1.2deg)); }
+}
+@keyframes polaroidArrive {
+  from { opacity:0; transform:translateY(32px) rotate(-5deg) scale(.94); filter:blur(3px); }
+  to { opacity:1; transform:translateY(0) rotate(var(--tilt,0deg)) scale(1); filter:blur(0); }
+}
+@keyframes petalFall {
+  0% { transform:translate3d(0,-8vh,0) rotate(0deg); opacity:0; }
+  10% { opacity:.65; }
+  90% { opacity:.45; }
+  100% { transform:translate3d(var(--sway,45px),110vh,0) rotate(420deg); opacity:0; }
+}
+@keyframes photoGlow {
+  0%,100% { box-shadow:0 14px 35px #382b2416, 0 0 0 0 #c78a9440; }
+  50% { box-shadow:0 18px 42px #382b2420, 0 0 24px 2px #c78a9428; }
+}
+@keyframes heartPop {
+  0% { transform:translate(-50%,-50%) scale(.4);opacity:0; }
+  18% { opacity:1; }
+  100% { transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.2) rotate(var(--rot));opacity:0; }
+}
+.polaroid {
+  position:relative;
+  transform:rotate(var(--tilt,0deg));
+  transform-origin:50% 55%;
+  animation:polaroidArrive .85s cubic-bezier(.2,.75,.25,1) both, photoGlow 7s ease-in-out infinite;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease,filter .4s ease;
+  will-change:transform;
+}
+.polaroid:nth-child(6n+1){--tilt:-2.2deg;animation-delay:.04s,1s}
+.polaroid:nth-child(6n+2){--tilt:1.7deg;animation-delay:.12s,1.8s}
+.polaroid:nth-child(6n+3){--tilt:-1.1deg;animation-delay:.2s,2.2s}
+.polaroid:nth-child(6n+4){--tilt:2.4deg;animation-delay:.28s,1.4s}
+.polaroid:nth-child(6n+5){--tilt:-1.6deg;animation-delay:.36s,2.6s}
+.polaroid:nth-child(6n){--tilt:.9deg;animation-delay:.44s,1.6s}
+.polaroid:hover,.polaroid:focus-within {
+  z-index:3;transform:translateY(-10px) rotate(0deg) scale(1.045);
+  box-shadow:0 25px 55px #382b2430,0 0 28px #c78a9430;
+  filter:saturate(1.06);
+}
+.polaroid img{display:block;cursor:zoom-in}
+.polaroid:after {
+  content:"♡";position:absolute;right:12px;bottom:7px;color:#b46c7b;
+  font-size:17px;opacity:0;transform:scale(.5);transition:.3s;pointer-events:none;
+}
+.polaroid:hover:after{opacity:.8;transform:scale(1)}
+.heart-drift{position:fixed;z-index:6;pointer-events:none;opacity:0;animation:petalFall linear infinite;color:#bd8790}
+.petal-drift{position:fixed;top:-8vh;z-index:6;pointer-events:none;color:#c58c91;font-size:15px;opacity:0;animation:petalFall linear infinite}
+.photo-heart{position:fixed;z-index:45;pointer-events:none;color:#c77d8a;font-size:22px;animation:heartPop 1.35s ease-out forwards}
+.photo-modal img{animation:photoReveal .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes photoReveal{from{opacity:0;transform:scale(.86) rotate(-3deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+@media(prefers-reduced-motion:reduce){
+ .polaroid,.heart-drift,.petal-drift,.photo-modal img{animation:none!important;transition:none!important}
+ html{scroll-behavior:auto}
+}
+
 </style></head><body>
 <header class="hero"><div><div class="eyebrow">A little scrapbook of us</div><div class="heart">♡ &nbsp; ♡ &nbsp; ♡</div><h1>The Amazing World<br>of <em>Bun Bun &amp;<br>Sugarbeans</em></h1><p>Two people, a thousand little moments, and a story that keeps getting sweeter.</p><a class="cta" href="#our-story">Come take a look ↓</a></div></header>
 
@@ -208,7 +268,18 @@ document.getElementById('secret-button').addEventListener('click',()=>{
 const photoModal=document.getElementById('photo-modal');
 const photoModalImage=document.getElementById('photo-modal-image');
 document.querySelectorAll('.polaroid img').forEach(img=>{
- img.addEventListener('click',()=>{photoModalImage.src=img.src;photoModal.classList.add('show')});
+ img.addEventListener('click',()=>{
+  photoModalImage.src=img.src;photoModal.classList.add('show');
+  const rect=img.getBoundingClientRect();
+  for(let i=0;i<9;i++){
+   const h=document.createElement('span');h.className='photo-heart';h.textContent=i%2?'♡':'♥';
+   h.style.left=(rect.left+rect.width/2)+'px';h.style.top=(rect.top+rect.height/2)+'px';
+   h.style.setProperty('--dx',(Math.random()*150-75)+'px');
+   h.style.setProperty('--dy',(Math.random()*-140-20)+'px');
+   h.style.setProperty('--rot',(Math.random()*80-40)+'deg');
+   document.body.appendChild(h);setTimeout(()=>h.remove(),1450);
+  }
+ });
 });
 photoModal.querySelector('.photo-close').addEventListener('click',()=>photoModal.classList.remove('show'));
 photoModal.addEventListener('click',e=>{if(e.target===photoModal)photoModal.classList.remove('show')});
@@ -221,5 +292,15 @@ if('IntersectionObserver' in window){const observer=new IntersectionObserver(ent
 // A few softly drifting hearts; decorative only and kept lightweight.
 const heartSymbols=['♡','♥','✧'];
 for(let i=0;i<13;i++){const heart=document.createElement('span');heart.className='heart-drift';heart.textContent=heartSymbols[i%heartSymbols.length];heart.style.left=(4+Math.random()*92)+'%';heart.style.fontSize=(12+Math.random()*18)+'px';heart.style.animationDuration=(14+Math.random()*16)+'s';heart.style.animationDelay=(-Math.random()*24)+'s';document.body.appendChild(heart);}
+// Dreamy rose-petal drift, kept sparse so photographs remain the focus.
+for(let i=0;i<9;i++){
+ const petal=document.createElement('span');petal.className='petal-drift';
+ petal.textContent=['✿','❀','♡'][i%3];petal.style.left=(3+Math.random()*94)+'vw';
+ petal.style.setProperty('--sway',(Math.random()*110-55)+'px');
+ petal.style.animationDuration=(19+Math.random()*18)+'s';
+ petal.style.animationDelay=(-Math.random()*30)+'s';
+ petal.style.fontSize=(11+Math.random()*12)+'px';document.body.appendChild(petal);
+}
+
 
 </script></body></html>
